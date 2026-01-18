@@ -1,4 +1,4 @@
-package com.example.educationalpracticemobile.data.api.dto
+package com.example.educationalpracticemobile.data.dto
 
 data class LessonPartDto(
     val subject: String,
