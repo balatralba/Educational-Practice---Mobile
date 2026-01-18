@@ -1,4 +1,4 @@
-package com.example.educationalpracticemobile.dto
+package com.example.educationalpracticemobile.data.api.dto
 
 enum class LessonGroupPart {
     FULL,
