@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
 import com.example.educationalpracticemobile.utils.getWeekDateRange
+import com.example.educationalpracticemobile.ui.schedule.ScheduleList
 
 @Composable
 fun ScheduleScreen() {
