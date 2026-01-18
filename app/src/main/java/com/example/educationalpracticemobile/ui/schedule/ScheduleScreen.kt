@@ -1,4 +1,4 @@
-package com.example.educationalpracticemobile.utils
+package com.example.educationalpracticemobile.ui.schedule
 
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
 import com.example.educationalpracticemobile.utils.getWeekDateRange
-import com.example.educationalpracticemobile.ui.schedule.ScheduleList
 
 @Composable
 fun ScheduleScreen() {
