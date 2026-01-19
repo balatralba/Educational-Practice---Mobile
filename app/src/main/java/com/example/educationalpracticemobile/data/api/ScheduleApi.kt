@@ -5,8 +5,8 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+//Получение занятий группы
 interface ScheduleApi {
-
     @GET("api/schedule/group/{groupName}")
     suspend fun getSchedule(
         @Path("groupName") groupName: String,

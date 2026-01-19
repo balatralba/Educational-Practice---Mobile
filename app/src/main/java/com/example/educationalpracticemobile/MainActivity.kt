@@ -23,42 +23,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import com.example.educationalpracticemobile.data.api.ScheduleApi
 import com.example.educationalpracticemobile.data.repository.ScheduleRepository
 import com.example.educationalpracticemobile.ui.schedule.ScheduleScreen
-import com.example.educationalpracticemobile.ui.theme.CollegeScheduleTheme
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import com.example.educationalpracticemobile.ui.theme.EducationalPracticeMobileTheme
+import com.example.educationalpracticemobile.data.network.RetrofitInstance
 
+//Класс для загрузки рабочего окна
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CollegeScheduleTheme {
+            EducationalPracticeMobileTheme() {
                 CollegeScheduleApp()
             }
         }
     }
 }
 
+//Функция генерация приложения
 @PreviewScreenSizes
 @Composable
 fun CollegeScheduleApp() {
     var currentDestination by rememberSaveable {
         mutableStateOf(AppDestinations.HOME) }
 
-    val retrofit = remember {
-        Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:5268/") // localhost для Android Emulator
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
-    55
-
-    val api = remember { retrofit.create(ScheduleApi::class.java) }
-    val repository = remember { ScheduleRepository(api) }
+    val repository = remember { ScheduleRepository(RetrofitInstance.api) }
 
 
     NavigationSuiteScaffold(
@@ -94,6 +84,7 @@ fun CollegeScheduleApp() {
     }
 }
 
+//Перечисление с информацией об иконках
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,

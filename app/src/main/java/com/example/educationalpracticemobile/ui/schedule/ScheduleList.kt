@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 
+//Функция для отрисовки таблицы
 @Composable
 fun ScheduleList(data: List<ScheduleByDateDto>) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -24,7 +25,8 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                 modifier = Modifier.padding(8.dp)
             )
             if (day.lessons.isEmpty()) {
-                Text("Информация отсутствует",
+                Text(
+                    "Информация отсутствует",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
                 )

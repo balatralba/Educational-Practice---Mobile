@@ -11,7 +11,9 @@ import androidx.compose.runtime.setValue
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
 import com.example.educationalpracticemobile.utils.getWeekDateRange
+import com.example.educationalpracticemobile.data.repository.ScheduleRepository
 
+//Функция отображения расписания
 @Composable
 fun ScheduleScreen() {
 
@@ -23,11 +25,8 @@ fun ScheduleScreen() {
     LaunchedEffect(Unit) {
         val (start, end) = getWeekDateRange()
         try {
-            schedule = RetrofitInstance.api.getSchedule(
-                "ИС-12",
-                start,
-                end
-            )
+            val repository = ScheduleRepository(RetrofitInstance.api)
+            schedule = repository.loadSchedule("ИС-12", getWeekDateRange().first, getWeekDateRange().second)
         } catch (e: Exception) {
             error = e.message
         } finally {

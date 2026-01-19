@@ -4,10 +4,10 @@ import com.example.educationalpracticemobile.data.api.ScheduleApi
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
+//Клиент для приложения
 object RetrofitInstance {
-
     private val retrofit = Retrofit.Builder()
-        .baseUrl("http://10.0.2.2:5268")
+        .baseUrl("http://10.0.2.2:5286/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 

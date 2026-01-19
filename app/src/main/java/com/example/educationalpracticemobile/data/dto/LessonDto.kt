@@ -1,5 +1,6 @@
 package com.example.educationalpracticemobile.data.dto
 
+//Информация о занятии
 data class LessonDto(
     val lessonNumber: Int,
     val time: String,

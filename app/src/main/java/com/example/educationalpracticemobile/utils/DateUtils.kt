@@ -4,6 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+//Функция работы с днями недели
 fun getWeekDateRange(): Pair<String, String> {
     val today = LocalDate.now()
     val formatter = DateTimeFormatter.ISO_DATE
