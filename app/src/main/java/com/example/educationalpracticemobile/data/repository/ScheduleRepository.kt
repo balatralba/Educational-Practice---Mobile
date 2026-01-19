@@ -5,12 +5,12 @@ import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 
 //Репозиторий для данных
 class ScheduleRepository(private val api: ScheduleApi) {
-    suspend fun loadSchedule(group: String, start: String, end: String): List<ScheduleByDateDto>
+    suspend fun loadSchedule(group: String): List<ScheduleByDateDto>
     {
         return api.getSchedule(
             groupName = group,
-            start = start,
-            end = end
+            start = "2026-01-12",
+            end = "2026-01-15"
         )
     }
 }
