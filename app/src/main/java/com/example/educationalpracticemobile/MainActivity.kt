@@ -27,6 +27,9 @@ import com.example.educationalpracticemobile.data.repository.ScheduleRepository
 import com.example.educationalpracticemobile.ui.schedule.ScheduleScreen
 import com.example.educationalpracticemobile.ui.theme.EducationalPracticeMobileTheme
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
+import androidx.compose.ui.platform.LocalContext
+import com.example.educationalpracticemobile.data.local.FavoritesDataStore
+import com.example.educationalpracticemobile.ui.favorites.FavoritesScreen
 
 //Класс для загрузки рабочего окна
 class MainActivity : ComponentActivity() {
@@ -46,8 +49,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun CollegeScheduleApp() {
     var currentDestination by rememberSaveable {
-        mutableStateOf(AppDestinations.HOME) }
+        mutableStateOf(AppDestinations.HOME)
+    }
 
+    // Получаем контекст
+    val context = LocalContext.current
+    // Создаем DataStore
+    val favoritesDataStore = remember { FavoritesDataStore(context) }
     val repository = remember { ScheduleRepository(RetrofitInstance.api) }
 
 
@@ -70,11 +78,20 @@ fun CollegeScheduleApp() {
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             when (currentDestination) {
-                AppDestinations.HOME -> ScheduleScreen()
+                AppDestinations.HOME -> ScheduleScreen(
+                    favoritesDataStore = favoritesDataStore,
+                    modifier = Modifier.padding(innerPadding)
+                )
 
-                AppDestinations.FAVORITES ->
-                    Text("Избранные группы", modifier =
-                        Modifier.padding(innerPadding))
+                AppDestinations.FAVORITES -> FavoritesScreen(
+                    favoritesDataStore = favoritesDataStore,
+                    repository = repository,
+                    onGroupSelected = {
+                        // При выборе группы переключаемся на HOME
+                        currentDestination = AppDestinations.HOME
+                    },
+                    modifier = Modifier.padding(innerPadding)
+                )
 
                 AppDestinations.PROFILE ->
                     Text("Профиль студента", modifier =
