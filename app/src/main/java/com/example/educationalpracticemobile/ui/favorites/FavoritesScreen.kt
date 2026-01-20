@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 fun FavoritesScreen(
     favoritesDataStore: FavoritesDataStore,
     repository: ScheduleRepository,
-    onGroupSelected: () -> Unit,
+    onGroupSelected: (String) -> Unit, // Изменено: теперь передаем имя группы
     modifier: Modifier = Modifier
 ) {
     var favoriteGroups by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -100,21 +100,19 @@ fun EmptyFavoritesScreen() {
 fun FavoritesListScreen(
     favoriteGroups: Set<String>,
     favoritesDataStore: FavoritesDataStore,
-    onGroupSelected: () -> Unit
+    onGroupSelected: (String) -> Unit // Изменено
 ) {
     val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Заголовок
         Text(
             text = "Избранные группы",
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
         )
 
-        // Список групп
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -129,10 +127,7 @@ fun FavoritesListScreen(
                         }
                     },
                     onClick = {
-                        // Здесь можно будет сохранить выбранную группу
-                        // и переключиться на экран расписания
-                        // Пока просто переключаемся на главный экран
-                        onGroupSelected()
+                        onGroupSelected(groupName) // Передаем имя группы
                     }
                 )
             }
@@ -174,7 +169,7 @@ fun FavoriteGroupItem(
                         )
                 ) {
                     Text(
-                        text = groupName.take(3), // Первые 3 буквы группы
+                        text = groupName.take(3),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary

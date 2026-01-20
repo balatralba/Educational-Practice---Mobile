@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.educationalpracticemobile.data.local.FavoritesDataStore
 import com.example.educationalpracticemobile.ui.favorites.FavoritesScreen
 
-//Класс для загрузки рабочего окна
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +43,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-//Функция генерация приложения
 @PreviewScreenSizes
 @Composable
 fun CollegeScheduleApp() {
@@ -52,12 +50,11 @@ fun CollegeScheduleApp() {
         mutableStateOf(AppDestinations.HOME)
     }
 
-    // Получаем контекст
+    var selectedGroupFromFavorites by rememberSaveable { mutableStateOf<String?>(null) }
+
     val context = LocalContext.current
-    // Создаем DataStore
     val favoritesDataStore = remember { FavoritesDataStore(context) }
     val repository = remember { ScheduleRepository(RetrofitInstance.api) }
-
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -80,14 +77,16 @@ fun CollegeScheduleApp() {
             when (currentDestination) {
                 AppDestinations.HOME -> ScheduleScreen(
                     favoritesDataStore = favoritesDataStore,
+                    initialGroup = selectedGroupFromFavorites, // Передаем группу (может быть null)
                     modifier = Modifier.padding(innerPadding)
                 )
 
                 AppDestinations.FAVORITES -> FavoritesScreen(
                     favoritesDataStore = favoritesDataStore,
                     repository = repository,
-                    onGroupSelected = {
-                        // При выборе группы переключаемся на HOME
+                    onGroupSelected = { groupName ->
+                        // Сохраняем выбранную группу и переходим на главный экран
+                        selectedGroupFromFavorites = groupName
                         currentDestination = AppDestinations.HOME
                     },
                     modifier = Modifier.padding(innerPadding)
@@ -101,7 +100,6 @@ fun CollegeScheduleApp() {
     }
 }
 
-//Перечисление с информацией об иконках
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,

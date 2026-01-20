@@ -21,45 +21,50 @@ import kotlinx.coroutines.launch
 @Composable
 fun ScheduleScreen(
     favoritesDataStore: FavoritesDataStore,
+    initialGroup: String? = null, // Просто String?, без sharedViewModel
     modifier: Modifier = Modifier
 ) {
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
-    var selectedGroup by remember { mutableStateOf("") }
-    var searchText by remember { mutableStateOf("") }
+    var selectedGroup by remember { mutableStateOf(initialGroup ?: "") }
+    var searchText by remember { mutableStateOf(initialGroup ?: "") }
     var expanded by remember { mutableStateOf(false) }
     var isFavorite by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
 
-    // Отслеживаем изменение избранного статуса
-    LaunchedEffect(selectedGroup) {
-        if (selectedGroup.isNotEmpty()) {
-            isFavorite = favoritesDataStore.isFavorite(selectedGroup)
+    // Функция для загрузки расписания
+    val loadScheduleForGroup = remember {
+        { groupName: String ->
+            if (groupName.isEmpty()) return@remember
+
+            loading = true
+            error = null
+            coroutineScope.launch {
+                try {
+                    val repository = ScheduleRepository(RetrofitInstance.api)
+                    val (start, end) = getWeekDateRange()
+                    schedule = repository.loadSchedule(groupName, start, end)
+                    selectedGroup = groupName
+                    // Проверяем статус избранного
+                    isFavorite = favoritesDataStore.checkIsFavorite(groupName)
+                } catch (e: Exception) {
+                    error = "Ошибка загрузки: ${e.message}"
+                    schedule = emptyList()
+                } finally {
+                    loading = false
+                }
+            }
         }
     }
 
-    // Функция для загрузки расписания
-    fun loadScheduleForGroup(groupName: String) {
-        if (groupName.isEmpty()) return
-
-        loading = true
-        error = null
-        coroutineScope.launch {
-            try {
-                val repository = ScheduleRepository(RetrofitInstance.api)
-                val (start, end) = getWeekDateRange()
-                schedule = repository.loadSchedule(groupName, start, end)
-                selectedGroup = groupName
-                // Проверяем статус избранного
-                isFavorite = favoritesDataStore.isFavorite(groupName)
-            } catch (e: Exception) {
-                error = "Ошибка загрузки: ${e.message}"
-                schedule = emptyList()
-            } finally {
-                loading = false
+    // Отслеживаем изменение избранного статуса
+    LaunchedEffect(selectedGroup) {
+        if (selectedGroup.isNotEmpty()) {
+            coroutineScope.launch {
+                isFavorite = favoritesDataStore.checkIsFavorite(selectedGroup)
             }
         }
     }
@@ -70,7 +75,11 @@ fun ScheduleScreen(
             val repository = ScheduleRepository(RetrofitInstance.api)
             groups = repository.loadAllGroups()
 
-            if (groups.isNotEmpty()) {
+            // Если есть initialGroup, загружаем её расписание
+            if (initialGroup != null && initialGroup.isNotEmpty()) {
+                loadScheduleForGroup(initialGroup)
+            } else if (groups.isNotEmpty()) {
+                // Иначе загружаем первую группу
                 selectedGroup = groups[0].name
                 loadScheduleForGroup(selectedGroup)
             }
@@ -93,7 +102,6 @@ fun ScheduleScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Поле выбора группы с кнопкой избранного
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +154,6 @@ fun ScheduleScreen(
                 }
             }
 
-            // Кнопка избранного
             if (selectedGroup.isNotEmpty()) {
                 IconButton(
                     onClick = {
@@ -171,7 +178,6 @@ fun ScheduleScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Отображение расписания или состояния загрузки
         when {
             loading -> {
                 Box(
