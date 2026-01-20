@@ -17,29 +17,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun ScheduleScreen() {
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(false) } // Изменил на false изначально
     var error by remember { mutableStateOf<String?>(null) }
     var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
-    var selectedGroup by remember { mutableStateOf("") }
+    var selectedGroup by remember { mutableStateOf("БИ-11") }
     var searchText by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
-
-    // Загружаем список групп при первом запуске
-    LaunchedEffect(Unit) {
-        try {
-            val repository = ScheduleRepository(RetrofitInstance.api)
-            groups = repository.loadAllGroups()
-            // Загружаем расписание для группы по умолчанию
-            val (start, end) = getWeekDateRange()
-            schedule = repository.loadSchedule(selectedGroup, start, end)
-        } catch (e: Exception) {
-            error = e.message
-        } finally {
-            loading = false
-        }
-    }
 
     // Функция для загрузки расписания при изменении группы
     fun loadScheduleForGroup(groupName: String) {
@@ -52,10 +37,24 @@ fun ScheduleScreen() {
                 schedule = repository.loadSchedule(groupName, start, end)
                 selectedGroup = groupName
             } catch (e: Exception) {
-                error = e.message
+                error = "Ошибка загрузки: ${e.message}"
+                schedule = emptyList()
             } finally {
                 loading = false
             }
+        }
+    }
+
+    // Загружаем список групп при первом запуске и расписание для группы по умолчанию
+    LaunchedEffect(Unit) {
+        try {
+            val repository = ScheduleRepository(RetrofitInstance.api)
+            groups = repository.loadAllGroups()
+
+            // Загружаем расписание для группы по умолчанию
+            loadScheduleForGroup(selectedGroup)
+        } catch (e: Exception) {
+            error = "Ошибка загрузки групп: ${e.message}"
         }
     }
 
@@ -91,7 +90,8 @@ fun ScheduleScreen() {
                 colors = ExposedDropdownMenuDefaults.textFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .menuAnchor()
+                    .menuAnchor(),
+                readOnly = true // Чтобы нельзя было вводить текст вручную
             )
 
             ExposedDropdownMenu(
@@ -111,6 +111,7 @@ fun ScheduleScreen() {
                                 selectedGroup = group.name
                                 searchText = ""
                                 expanded = false
+                                // Запускаем загрузку в новой корутине
                                 loadScheduleForGroup(group.name)
                             }
                         )
@@ -136,7 +137,27 @@ fun ScheduleScreen() {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Ошибка: $error")
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("Ошибка", style = MaterialTheme.typography.titleMedium)
+                        Text(error!!, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { loadScheduleForGroup(selectedGroup) }
+                        ) {
+                            Text("Повторить")
+                        }
+                    }
+                }
+            }
+            schedule.isEmpty() && !loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Расписание не найдено", style = MaterialTheme.typography.bodyLarge)
                 }
             }
             else -> {
