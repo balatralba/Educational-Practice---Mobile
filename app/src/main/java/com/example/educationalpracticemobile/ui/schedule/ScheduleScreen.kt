@@ -1,32 +1,39 @@
 package com.example.educationalpracticemobile.ui.schedule
 
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
+import com.example.educationalpracticemobile.data.repository.ScheduleRepository
+import com.example.educationalpracticemobile.data.dto.GroupDto
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
 import com.example.educationalpracticemobile.utils.getWeekDateRange
-import com.example.educationalpracticemobile.data.repository.ScheduleRepository
+import kotlinx.coroutines.launch
 
-//Функция отображения расписания
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen() {
-
-    var schedule by remember {
-        mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
+    var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
+    var selectedGroup by remember { mutableStateOf("") }
+    var searchText by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
 
+    val coroutineScope = rememberCoroutineScope()
+
+    // Загружаем список групп при первом запуске
     LaunchedEffect(Unit) {
-        val (start, end) = getWeekDateRange()
         try {
             val repository = ScheduleRepository(RetrofitInstance.api)
-            schedule = repository.loadSchedule("ИС-12", getWeekDateRange().first, getWeekDateRange().second)
+            groups = repository.loadAllGroups()
+            // Загружаем расписание для группы по умолчанию
+            val (start, end) = getWeekDateRange()
+            schedule = repository.loadSchedule(selectedGroup, start, end)
         } catch (e: Exception) {
             error = e.message
         } finally {
@@ -34,9 +41,107 @@ fun ScheduleScreen() {
         }
     }
 
-    when {
-        loading -> CircularProgressIndicator()
-        error != null -> Text("Ошибка: $error")
-        else -> ScheduleList(schedule)
+    // Функция для загрузки расписания при изменении группы
+    fun loadScheduleForGroup(groupName: String) {
+        loading = true
+        error = null
+        coroutineScope.launch {
+            try {
+                val repository = ScheduleRepository(RetrofitInstance.api)
+                val (start, end) = getWeekDateRange()
+                schedule = repository.loadSchedule(groupName, start, end)
+                selectedGroup = groupName
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    // Фильтруем группы по поисковому запросу
+    val filteredGroups = if (searchText.isBlank()) {
+        groups
+    } else {
+        groups.filter { group ->
+            group.name.contains(searchText, ignoreCase = true)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        // Поле выбора группы с поиском
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            OutlinedTextField(
+                value = selectedGroup,
+                onValueChange = {
+                    selectedGroup = it
+                    searchText = it
+                },
+                label = { Text("Выберите группу") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                },
+                colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor()
+            )
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                if (filteredGroups.isEmpty()) {
+                    DropdownMenuItem(
+                        text = { Text("Группы не найдены") },
+                        onClick = {}
+                    )
+                } else {
+                    filteredGroups.forEach { group ->
+                        DropdownMenuItem(
+                            text = { Text(group.name) },
+                            onClick = {
+                                selectedGroup = group.name
+                                searchText = ""
+                                expanded = false
+                                loadScheduleForGroup(group.name)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Отображение расписания или состояния загрузки
+        when {
+            loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            error != null -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Ошибка: $error")
+                }
+            }
+            else -> {
+                ScheduleList(schedule)
+            }
+        }
     }
 }
