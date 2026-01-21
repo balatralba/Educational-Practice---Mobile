@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ScheduleScreen(
     favoritesDataStore: FavoritesDataStore,
-    initialGroup: String? = null, // Просто String?, без sharedViewModel
+    initialGroup: String? = null,
     modifier: Modifier = Modifier
 ) {
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
@@ -78,10 +78,6 @@ fun ScheduleScreen(
             // Если есть initialGroup, загружаем её расписание
             if (initialGroup != null && initialGroup.isNotEmpty()) {
                 loadScheduleForGroup(initialGroup)
-            } else if (groups.isNotEmpty()) {
-                // Иначе загружаем первую группу
-                selectedGroup = groups[0].name
-                loadScheduleForGroup(selectedGroup)
             }
         } catch (e: Exception) {
             error = "Ошибка загрузки групп: ${e.message}"
@@ -109,16 +105,16 @@ fun ScheduleScreen(
         ) {
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { expanded = !expanded },
+                onExpandedChange = { expanded = it },
                 modifier = Modifier.weight(1f)
             ) {
-                OutlinedTextField(
-                    value = selectedGroup,
-                    onValueChange = {
-                        selectedGroup = it
-                        searchText = it
+                TextField(
+                    value = searchText,
+                    onValueChange = { newText ->
+                        searchText = newText
+                        expanded = true
                     },
-                    label = { Text("Выберите группу") },
+                    label = { Text("Найдите группу") },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                     },
@@ -126,7 +122,7 @@ fun ScheduleScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .menuAnchor(),
-                    readOnly = true
+                    placeholder = { Text("Введите название группы") }
                 )
 
                 ExposedDropdownMenu(
@@ -135,16 +131,21 @@ fun ScheduleScreen(
                 ) {
                     if (filteredGroups.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text("Группы не найдены") },
-                            onClick = {}
+                            text = {
+                                Text(
+                                    if (searchText.isNotBlank()) "Совпадений не найдено"
+                                    else "Загрузка групп..."
+                                )
+                            },
+                            onClick = { expanded = false }
                         )
                     } else {
                         filteredGroups.forEach { group ->
                             DropdownMenuItem(
                                 text = { Text(group.name) },
                                 onClick = {
+                                    searchText = group.name
                                     selectedGroup = group.name
-                                    searchText = ""
                                     expanded = false
                                     loadScheduleForGroup(group.name)
                                 }
@@ -200,7 +201,11 @@ fun ScheduleScreen(
                         Text(error!!, style = MaterialTheme.typography.bodyMedium)
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
-                            onClick = { loadScheduleForGroup(selectedGroup) }
+                            onClick = {
+                                if (selectedGroup.isNotEmpty()) {
+                                    loadScheduleForGroup(selectedGroup)
+                                }
+                            }
                         ) {
                             Text("Повторить")
                         }
