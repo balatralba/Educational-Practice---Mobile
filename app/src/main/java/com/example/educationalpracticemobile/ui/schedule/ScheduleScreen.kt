@@ -15,13 +15,14 @@ import com.example.educationalpracticemobile.data.dto.GroupDto
 import com.example.educationalpracticemobile.data.network.RetrofitInstance
 import com.example.educationalpracticemobile.utils.getWeekDateRange
 import com.example.educationalpracticemobile.data.local.FavoritesDataStore
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(
     favoritesDataStore: FavoritesDataStore,
-    initialGroup: String? = null,
+    initialGroup: String? = "БИ-11",
     modifier: Modifier = Modifier
 ) {
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }

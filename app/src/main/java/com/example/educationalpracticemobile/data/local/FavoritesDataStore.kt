@@ -38,15 +38,6 @@ class FavoritesDataStore(private val context: Context) {
         }
     }
 
-    // Проверить, избранная ли группа
-    suspend fun isFavorite(groupName: String): Boolean {
-        val favorites = context.dataStore.data
-            .map { preferences ->
-                preferences[FAVORITE_GROUPS] ?: emptySet()
-            }
-        return favorites.firstOrNull()?.contains(groupName) ?: false
-    }
-
     // Простая проверка без Flow (для Compose)
     suspend fun checkIsFavorite(groupName: String): Boolean {
         val favorites = context.dataStore.data

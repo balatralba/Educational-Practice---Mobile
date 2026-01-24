@@ -83,9 +83,7 @@ fun CollegeScheduleApp() {
 
                 AppDestinations.FAVORITES -> FavoritesScreen(
                     favoritesDataStore = favoritesDataStore,
-                    repository = repository,
                     onGroupSelected = { groupName ->
-                        // Сохраняем выбранную группу и переходим на главный экран
                         selectedGroupFromFavorites = groupName
                         currentDestination = AppDestinations.HOME
                     },
@@ -104,7 +102,7 @@ enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
 ) {
-    HOME("Home", Icons.Default.Home),
-    FAVORITES("Favorites", Icons.Default.Favorite),
-    PROFILE("Profile", Icons.Default.AccountBox),
+    HOME("Главная", Icons.Default.Home),
+    FAVORITES("Любимое", Icons.Default.Favorite),
+    PROFILE("Профиль", Icons.Default.AccountBox),
 }

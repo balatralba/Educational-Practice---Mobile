@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.educationalpracticemobile.data.dto.ScheduleByDateDto
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -39,12 +40,14 @@ fun DayScheduleCard(day: ScheduleByDateDto) {
     val isToday = isToday(day.lessonDate ?: "")
 
     Card(
+        //Ширина карты дня
         modifier = Modifier.fillMaxWidth(),
+        //Фон
         colors = CardDefaults.cardColors(
-            containerColor = if (isToday) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isToday) 4.dp else 2.dp)
+        //Тень карточки дня
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -62,14 +65,12 @@ fun DayScheduleCard(day: ScheduleByDateDto) {
                         text = formatDate(day.lessonDate ?: ""),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isToday) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = day.weekday ?: "",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isToday) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -78,7 +79,7 @@ fun DayScheduleCard(day: ScheduleByDateDto) {
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
-                        Text("СЕГОДНЯ", fontSize = 10.sp)
+                        Text("Сегодня", fontSize = 16.sp)
                     }
                 }
             }
@@ -129,7 +130,7 @@ fun LessonCard(lesson: com.example.educationalpracticemobile.data.dto.LessonDto)
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -150,6 +151,7 @@ fun LessonCard(lesson: com.example.educationalpracticemobile.data.dto.LessonDto)
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
+                            .padding(4.dp)
                             .size(36.dp)
                             .background(
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
@@ -342,15 +344,14 @@ fun LessonCard(lesson: com.example.educationalpracticemobile.data.dto.LessonDto)
     }
 }
 
-// Вспомогательные функции
 private fun formatDate(dateString: String): String {
     if (dateString.isEmpty()) return ""
 
     return try {
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-        val date = LocalDate.parse(dateString, formatter)
+        val dateTime = LocalDateTime.parse(dateString)
+
         val dayFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-        date.format(dayFormatter)
+        dateTime.format(dayFormatter)
     } catch (e: Exception) {
         dateString
     }
@@ -360,8 +361,11 @@ private fun isToday(dateString: String): Boolean {
     if (dateString.isEmpty()) return false
 
     return try {
+        val dateOnly = dateString.substringBefore("T")
+
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-        val date = LocalDate.parse(dateString, formatter)
+        val date = LocalDate.parse(dateOnly, formatter)
+
         val today = LocalDate.now()
         date == today
     } catch (e: Exception) {

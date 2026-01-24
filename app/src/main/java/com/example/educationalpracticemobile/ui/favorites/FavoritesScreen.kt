@@ -21,14 +21,11 @@ import kotlinx.coroutines.launch
 @Composable
 fun FavoritesScreen(
     favoritesDataStore: FavoritesDataStore,
-    repository: ScheduleRepository,
     onGroupSelected: (String) -> Unit, // Изменено: теперь передаем имя группы
     modifier: Modifier = Modifier
 ) {
     var favoriteGroups by remember { mutableStateOf<Set<String>>(emptySet()) }
     var loading by remember { mutableStateOf(true) }
-
-    val coroutineScope = rememberCoroutineScope()
 
     // Загружаем избранные группы
     LaunchedEffect(Unit) {
